@@ -8,11 +8,20 @@ export const parsePrice = (price) => parseInt(price.replace(/[^0-9]/g, ""), 10) 
 export const formatDate = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-// Default delivery date: three days from today, or the next day after that which isn't closed or full
+// A day with only a few delivery slots left: still bookable, but the customer should check timing
+export const LIMITED = "Limited";
+
+// Full and Holiday days can't be booked; Limited days can
+export const isBlockedDate = (blockedDates, date) => {
+  const status = blockedDates[formatDate(date)];
+  return !!status && status !== LIMITED;
+};
+
+// Default delivery date: three days from today, or the next day after that which isn't full or a holiday
 export const getDefaultDate = (blockedDates = {}) => {
   const date = new Date();
   date.setDate(date.getDate() + 3);
-  while (blockedDates[formatDate(date)]) date.setDate(date.getDate() + 1);
+  while (isBlockedDate(blockedDates, date)) date.setDate(date.getDate() + 1);
   return date;
 };
 

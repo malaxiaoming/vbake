@@ -102,7 +102,7 @@ test("cake builder: two-tier prices and blocked delivery dates", async ({ page }
     await expect(page.getByRole("button", { name: new RegExp(label.replace("+", "\\+")) })).toContainText(`RM ${price}`);
   }
   // The usual default date (3 days ahead) is marked Full in the test sheet
-  await expect(page.getByText("Dates marked Full, Closed or Holiday can't be booked online")).toBeVisible();
+  await expect(page.getByText("Dates marked Full or Holiday can't be booked online")).toBeVisible();
   const message = await placeOrder(page);
   const fourDaysAhead = new Date(Date.now() + 8 * 60 * 60 * 1000 + 4 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   expect(message).toContain(`- Delivery Date: ${fourDaysAhead}`);

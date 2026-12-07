@@ -1,6 +1,7 @@
-// Delivery dates the bakery has marked as closed, on holiday or fully booked, kept in a Google Sheet
-// (File → Share → Publish to web → CSV) with two columns: Date, Reason. The calendar shows "Holiday"
-// if the reason mentions a holiday, "Closed" if it mentions closing, and "Full" otherwise.
+// Delivery dates the bakery has marked as fully booked, on holiday or with limited slots, kept in a Google
+// Sheet (File → Share → Publish to web → CSV) with two columns: Date, Reason. The calendar shows "Holiday"
+// if the reason mentions a holiday, "Limited" if it mentions limited, and "Full" otherwise.
+// Full and Holiday dates can't be picked; Limited dates can, with a note to check timing on WhatsApp.
 // BLOCKED_DATES_CSV_URL can override the sheet, e.g. for tests.
 const SHEET_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vRTKmTRKgw5769wvkkC-QNy-Buj4q4NOH82v0tNlX2ESvbV-zqcX75p1SQVxFl8ayuAkpH4Wlt3liDq/pub?gid=0&single=true&output=csv";
@@ -43,6 +44,8 @@ function parseCsv(text) {
   return rows;
 }
 
+import { LIMITED } from "@/lib/order";
+
 const pad = (n) => String(n).padStart(2, "0");
 
 // Accepts 2026-11-20, 20/11/2026 (Malaysian day-first) or 11/20/2026 when the day can't be a month.
@@ -71,11 +74,11 @@ function isValidDate(year, month, day) {
 // The short label shown on the calendar day
 const reasonLabel = (reason) => {
   if (/holiday/i.test(reason)) return "Holiday";
-  if (/close/i.test(reason)) return "Closed";
+  if (/limit/i.test(reason)) return LIMITED;
   return "Full";
 };
 
-// { "2026-11-20": "Full", "2026-12-24": "Closed", "2026-12-25": "Holiday", ... }
+// { "2026-11-20": "Full", "2026-12-24": "Limited", "2026-12-25": "Holiday", ... }
 export async function getBlockedDates() {
   const url = csvUrl();
   if (!url) return {};
