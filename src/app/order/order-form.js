@@ -40,7 +40,7 @@ function StepHeading({ number, children }) {
 }
 
 // cakeId comes from the ?cakeId= link, read on the server so the form renders immediately.
-// blockedDates ({ "YYYY-MM-DD": "Closed" | "Full" }) come from the bakery's Google Sheet.
+// blockedDates ({ "YYYY-MM-DD": "Full" | "Holiday" | "Limited" }) come from the bakery's Google Sheet.
 export default function OrderForm({ cakeId, blockedDates = {} }) {
   const [cake, setCake] = useState(() => cakes.find((c) => c.id === cakeId) || cakes[0]);
   const [size, setSize] = useState(cake.defaultSize);

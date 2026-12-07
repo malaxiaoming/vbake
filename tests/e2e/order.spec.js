@@ -184,15 +184,15 @@ const malaysiaDate = (days) => {
   };
 };
 
-test("dates marked Full, Closed or Holiday in the sheet can't be picked", async ({ page }) => {
+test("dates marked Full or Holiday in the sheet can't be picked", async ({ page }) => {
   await page.goto("/order");
-  await expect(page.getByText("Dates marked Full, Closed or Holiday can't be booked online")).toBeVisible();
+  await expect(page.getByText("Dates marked Full or Holiday can't be booked online")).toBeVisible();
 
   // The usual default (3 days ahead) is full, so the form starts on the next day
   const message = await placeOrder(page);
   expect(message).toContain(`- Delivery Date: ${malaysiaDate(4).iso}`);
 
-  for (const [days, label] of [[3, "Full"], [10, "Full"], [11, "Closed"], [12, "Full"], [13, "Holiday"]]) {
+  for (const [days, label] of [[3, "Full"], [10, "Full"], [11, "Full"], [12, "Full"], [13, "Holiday"], [16, "Full"]]) {
     const { label: ariaLabel } = malaysiaDate(days);
     const tile = page.locator(`button:has(abbr[aria-label="${ariaLabel}"])`);
     // The date may be in next month's view
@@ -203,4 +203,20 @@ test("dates marked Full, Closed or Holiday in the sheet can't be picked", async 
       await page.locator(".react-calendar__navigation__prev-button").click();
     }
   }
+});
+
+test("dates marked Limited can still be picked, with a note to check timing", async ({ page }) => {
+  await page.goto("/order");
+  await expect(page.getByText("Dates marked Limited have only a few delivery slots left")).toBeVisible();
+
+  const { iso, label } = malaysiaDate(15);
+  const tile = page.locator(`button:has(abbr[aria-label="${label}"])`);
+  if (!(await tile.isVisible())) await page.locator(".react-calendar__navigation__next-button").click();
+  await expect(tile).toBeEnabled();
+  await expect(tile).toContainText("Limited");
+  await tile.click();
+  await expect(page.getByText("Only a few delivery slots are left on this day")).toBeVisible();
+
+  const message = await placeOrder(page);
+  expect(message).toContain(`- Delivery Date: ${iso}`);
 });
